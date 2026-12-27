@@ -118,7 +118,9 @@ singbox_rmem      system
 - `route.default_domain_resolver` = local.
 - Override: log_level `warn`, mixed выключен, block_quic `true`, route_mode `rule`,
   ipv6_strategy `prefer_ipv4`.
-- Встроенные сервисы: YouTube, Facebook, Oculus/Meta, Instagram, Pornhub; ручной список сейчас пуст.
+- Встроенные сервисы: YouTube, Facebook, Oculus/Meta, Instagram, Pornhub. Ручной список содержит
+  три CIDR Meta WebRTC (`157.240.205.0/24`, `31.13.72.0/24`, `57.144.222.0/24`) для трансляции
+  Quest → Chrome; см. `docs/09`.
 - Подробности и управление — в [`04-routing-and-whitelist.md`](04-routing-and-whitelist.md).
 
 Обезличенные примеры: [`templates/router-config.json`](../templates/router-config.json) и

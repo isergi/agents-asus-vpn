@@ -37,6 +37,16 @@
     `instagramstatic-a.akamaihd.net`) и `pornhub-extra` (`pornhub.net`).
     Они включены в route- и DNS-правила. Проверка: Instagram до добавления отдавал `000`,
     после — `200` (DNS через VPS вернул другой IP); Pornhub — `200`.
+14. **Трансляция Quest → Chrome.** Пользователь начал трансляцию в
+    `horizon.meta.com/casting` и получил «Трансляция остановлена». Chrome был осмотрен
+    через скриншот; Quest найден в LAN (`192.168.73.23`, Meta MAC).
+    Логи показали прямые попытки WebRTC к STUN/TURN Meta и таймауты; прямые UDP STUN к
+    Meta/Google/Cloudflare с домашнего канала таймаутят, с VPS работают.
+    В ручной список добавлены три CIDR Meta: `157.240.205.0/24`, `31.13.72.0/24`,
+    `57.144.222.0/24`. STUN через туннель проверен; успешная трансляция пока не
+    подтверждена, вопрос открыт (см. `docs/09-casting-to-browser.md`).
+    Попутно установлено, что VLESS+WS+TLS умеет передавать UDP — прежнее утверждение
+    «WebSocket TCP-only» было неверным и исправлено.
 
 ## Ключевые решения и причины
 
@@ -122,6 +132,11 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 | Router: `api.ipify.org` (не в whitelist) | домашний IP |
 | `vpn-whitelist add ipinfo.io` | трафик пошёл через VPS; после remove — домой |
 | IP/CIDR add/remove | работает |
+| Прямой UDP STUN с дома к Meta/Google/Cloudflare | таймаут |
+| Прямой UDP STUN с дома к Nextcloud | работает |
+| UDP STUN с VPS к `stun.fbsbx.com`, Google, Cloudflare | работает |
+| UDP STUN к Meta через VLESS+WS после IP-правил | работает |
+| Трансляция Quest → Chrome | не подтверждена, статус «Трансляция остановлена» |
 
 ## Авторизации пользователя
 
@@ -131,6 +146,7 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 - Использование поддомена `shopify.isergi.ru`.
 - Публикация этих знаний в репозитории.
 - Добавление Instagram и Pornhub в общий whitelist.
+- Осмотр открытого Chrome и диагностика трансляции Quest → Chrome.
 
 Не согласовано: удаление `amnezia-socks5proxy`/`mtproto-proxy`, переход на Cloudflare,
 ужесточение SSH/UFW, обновление плагина/прошивки, удаление REALITY-входов.
