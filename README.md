@@ -17,6 +17,8 @@
   - YouTube (rule-set `geosite-youtube`);
   - Facebook (rule-set `geosite-facebook`);
   - Oculus/Meta (rule-set `geosite-oculus` + локальный `meta-extra.json`);
+  - Instagram (rule-set `geosite-instagram` + локальный `instagram-extra.json`);
+  - Pornhub (rule-set `geosite-pornhub` + локальный `pornhub-extra.json`);
   - дополнительные домены/IP из ручного белого списка.
 - Всё остальное, включая российский трафик, идёт **напрямую**.
 - Все LAN-устройства сейчас выбраны автоматически; новые устройства добавляются в течение минуты.
@@ -32,7 +34,7 @@ LAN 192.168.73.0/24
         ▼
 ASUS RT-AX88U ── VLESS + WS + TLS :8444 ──► VPS 135.136.177.229 (Xray)
    │                                                  │
-   │ только whitelist                                └─► YouTube / Facebook / Meta / Oculus
+   │ только whitelist                                └─► YouTube / Facebook / Meta / Oculus / Instagram / Pornhub
    └─ всё остальное — direct (включая РФ)
 ```
 
@@ -87,7 +89,7 @@ ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn-whitelist remove example.com'
   На VPS порты 443 и 8443 тоже слушают (REALITY), оставлены как резерв для других сетей.
 - **REALITY и VLESS+TLS с домашнего канала нестабильны** — провайдер режет их после нескольких соединений.
   Стабильно работает только VLESS+WS+TLS через домен; реальный сертификат и совпадение SNI/IP важны.
-- **WebSocket-транспорт не несёт UDP.** QUIC блокируется плагином; YouTube/Facebook/Oculus-сервисы в основном работают по TCP.
+- **WebSocket-транспорт не несёт UDP.** QUIC блокируется плагином; YouTube/Facebook/Instagram/Pornhub/Oculus-сервисы в основном работают по TCP.
   Для UDP-зависимых сервисов и игровых серверов это ограничение.
 - **Quest** в сети сейчас не виден; при включении попадёт в авторежим.
   Текущие правила покрывают Oculus/Meta-сервисы, но не сторонние игровые серверы.

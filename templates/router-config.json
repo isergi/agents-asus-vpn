@@ -23,6 +23,10 @@
           "facebook",
           "oculus",
           "meta-extra",
+          "instagram",
+          "instagram-extra",
+          "pornhub",
+          "pornhub-extra",
           "manual-domains"
         ],
         "server": "remote"
@@ -99,6 +103,30 @@
         "tag": "manual-ips",
         "format": "source",
         "path": "rules/manual-ips.json"
+      },
+      {
+        "type": "local",
+        "tag": "instagram",
+        "format": "binary",
+        "path": "rules/geosite-instagram.srs"
+      },
+      {
+        "type": "local",
+        "tag": "instagram-extra",
+        "format": "source",
+        "path": "rules/instagram-extra.json"
+      },
+      {
+        "type": "local",
+        "tag": "pornhub",
+        "format": "binary",
+        "path": "rules/geosite-pornhub.srs"
+      },
+      {
+        "type": "local",
+        "tag": "pornhub-extra",
+        "format": "source",
+        "path": "rules/pornhub-extra.json"
       }
     ],
     "rules": [
@@ -112,6 +140,10 @@
           "facebook",
           "oculus",
           "meta-extra",
+          "instagram",
+          "instagram-extra",
+          "pornhub",
+          "pornhub-extra",
           "manual-domains",
           "manual-ips"
         ],

@@ -76,6 +76,8 @@ USB-флешка: метка `ENTWARE`, ext4, 3.6 GiB, занято ~116 МиБ.
   - `geosite-youtube.srs`;
   - `geosite-facebook.srs`;
   - `geosite-oculus.srs`;
+  - `geosite-instagram.srs`, `instagram-extra.json`;
+  - `geosite-pornhub.srs`, `pornhub-extra.json`;
   - `meta-extra.json`;
   - `manual-domains.json` и `manual-ips.json` — генерируются `vpn-whitelist`.
 - `/opt/share/singbox/whitelist.txt` — ручной список (наш механизм).
@@ -116,7 +118,7 @@ singbox_rmem      system
 - `route.default_domain_resolver` = local.
 - Override: log_level `warn`, mixed выключен, block_quic `true`, route_mode `rule`,
   ipv6_strategy `prefer_ipv4`.
-- Встроенные сервисы: YouTube, Facebook, Oculus, Meta-extra; ручной список сейчас пуст.
+- Встроенные сервисы: YouTube, Facebook, Oculus/Meta, Instagram, Pornhub; ручной список сейчас пуст.
 - Подробности и управление — в [`04-routing-and-whitelist.md`](04-routing-and-whitelist.md).
 
 Обезличенные примеры: [`templates/router-config.json`](../templates/router-config.json) и

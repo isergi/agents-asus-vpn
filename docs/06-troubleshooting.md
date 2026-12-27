@@ -25,7 +25,7 @@ Xray `active`, `Configuration OK`; сертификат действителен
 
 | Симптом | Куда смотреть |
 | --- | --- |
-| YouTube/Facebook/Oculus не открываются | router status → Xray → cert → A-запись → DPI |
+| YouTube/Facebook/Oculus/Instagram/Pornhub не открываются | router status → Xray → cert → A-запись → DPI |
 | Всё идёт напрямую | `route_mode`, `enabled`, выбранные устройства |
 | Всё идёт через VPS | `route_mode` = global, не должно |
 | Плагин не запущен | `last_error`, `/opt/share/singbox/singbox.log`, USB |

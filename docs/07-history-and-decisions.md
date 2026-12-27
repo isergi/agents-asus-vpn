@@ -12,8 +12,8 @@
    под Go 1.27.4.
 4. **VPS.** На `135.136.177.229` настроен Xray 26.12.22 с VLESS+REALITY на 443/8443.
 5. **Смена требований.** Пользователь попросил пускать через VPN не весь заграничный трафик,
-   а только определённые домены/IP. Состав: YouTube, Facebook, Oculus/все сервисы Quest.
-   Устройства: сначала все, потом при необходимости — выборочно.
+   а только определённые домены/IP. Состав: YouTube, Facebook, Oculus/все сервисы Quest,
+   позже — Instagram и Pornhub. Устройства: сначала все, потом при необходимости — выборочно.
 6. **Белый список.** Добавлены rule-set'ы YouTube/Facebook/Oculus и локальный `meta-extra`.
    Всё остальное — direct; DNS для whitelist — через VPS.
 7. **Авторежим всех устройств.** Реализован cron `/jffs/scripts/vpn-autoclients.sh` с флагом
@@ -32,6 +32,11 @@
     `manual-ips`, файл `/opt/share/singbox/whitelist.txt` и команда `/jffs/scripts/vpn-whitelist`.
     Механизм проверен на `ipinfo.io` и IP/CIDR.
 12. **Документация.** Знания собраны в этом репозитории и запушены в `main`.
+13. **Instagram и Pornhub.** Добавлены сервисные rule-set'ы `geosite-instagram` и
+    `geosite-pornhub`, а также локальные дополнения `instagram-extra` (`instagram.net`,
+    `instagramstatic-a.akamaihd.net`) и `pornhub-extra` (`pornhub.net`).
+    Они включены в route- и DNS-правила. Проверка: Instagram до добавления отдавал `000`,
+    после — `200` (DNS через VPS вернул другой IP); Pornhub — `200`.
 
 ## Ключевые решения и причины
 
@@ -112,6 +117,8 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 | VLESS+WS+TLS, самоподписанный | 15/15 |
 | VLESS+WS+TLS, Let's Encrypt | 14/15 |
 | Router: YouTube / Facebook / Oculus | 200 / 200 / 400-301 (ожидаемо) |
+| Router: Instagram | до whitelist — `000`; после — `200` (DNS через VPS дал другой IP) |
+| Router: Pornhub | `200` (robots.txt и главная) |
 | Router: `api.ipify.org` (не в whitelist) | домашний IP |
 | `vpn-whitelist add ipinfo.io` | трафик пошёл через VPS; после remove — домой |
 | IP/CIDR add/remove | работает |
@@ -123,6 +130,7 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
   использовать 8444 из-за фильтра).
 - Использование поддомена `shopify.isergi.ru`.
 - Публикация этих знаний в репозитории.
+- Добавление Instagram и Pornhub в общий whitelist.
 
 Не согласовано: удаление `amnezia-socks5proxy`/`mtproto-proxy`, переход на Cloudflare,
 ужесточение SSH/UFW, обновление плагина/прошивки, удаление REALITY-входов.

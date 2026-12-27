@@ -20,11 +20,13 @@ ssh -i "$KEY" "$VPS" 'systemctl is-active xray; \
 Ожидаемо: `enabled=1`, `mode=all`, `running: true`, `firewall: true`, `last_error: ""`,
 Xray `active`, конфиг `Configuration OK`.
 
-Проверка сервисов (не больше 2–3 запросов подряд, чтобы не провоцировать DPI):
+Проверка сервисов (выбери 2–3 запроса, не запускай длинную серию, чтобы не провоцировать DPI):
 
 ```bash
 curl -sS -o /dev/null -w 'youtube=%{http_code}\n' https://www.youtube.com/robots.txt
 curl -sS -o /dev/null -w 'facebook=%{http_code}\n' https://www.facebook.com/
+curl -sS -o /dev/null -w 'instagram=%{http_code}\n' https://www.instagram.com/robots.txt
+curl -sS -o /dev/null -w 'pornhub=%{http_code}\n' https://www.pornhub.com/robots.txt
 curl -sS --max-time 10 https://api.ipify.org; echo
 ```
 

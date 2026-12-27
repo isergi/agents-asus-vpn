@@ -7,6 +7,10 @@
 | `geosite-youtube.srs` | binary | Домены YouTube |
 | `geosite-facebook.srs` | binary | Домены Facebook |
 | `geosite-oculus.srs` | binary | Домены Oculus |
+| `geosite-instagram.srs` | binary | Домены Instagram |
+| `instagram-extra.json` | source | `instagram.net`, `instagramstatic-a.akamaihd.net` |
+| `geosite-pornhub.srs` | binary | Домены Pornhub |
+| `pornhub-extra.json` | source | `pornhub.net` |
 | `meta-extra.json` | source | Локальные Meta/Oculus-домены |
 
 `.srs` — бинарные rule-set'ы из [SagerNet sing-geosite](https://github.com/SagerNet/sing-geosite)

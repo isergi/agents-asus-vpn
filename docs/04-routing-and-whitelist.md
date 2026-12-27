@@ -12,6 +12,10 @@
    - `youtube` — `geosite-youtube.srs`;
    - `facebook` — `geosite-facebook.srs`;
    - `oculus` — `geosite-oculus.srs`;
+   - `instagram` — `geosite-instagram.srs`;
+   - `instagram-extra` — локальный JSON с доп. доменами Instagram;
+   - `pornhub` — `geosite-pornhub.srs`;
+   - `pornhub-extra` — локальный JSON с доп. доменом Pornhub;
    - `meta-extra` — локальный JSON с доменами Meta/Oculus CDN.
 2. Ручной список:
    - `manual-domains` — JSON, генерируется из `whitelist.txt`;
@@ -31,7 +35,7 @@
 
 ```json
 {
-  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "manual-domains", "manual-ips"],
+  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "manual-domains", "manual-ips"],
   "outbound": "proxy"
 }
 ```
@@ -42,7 +46,7 @@ DNS:
 
 ```json
 {
-  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "manual-domains"],
+  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "manual-domains"],
   "server": "remote"
 }
 ```
@@ -66,16 +70,27 @@ DNS:
 | YouTube | `rules/geosite-youtube.srs` | SagerNet `sing-geosite` |
 | Facebook | `rules/geosite-facebook.srs` | SagerNet `sing-geosite` |
 | Oculus | `rules/geosite-oculus.srs` | SagerNet `sing-geosite` |
+| Instagram | `rules/geosite-instagram.srs` | SagerNet `sing-geosite` |
+| Instagram extra | `rules/instagram-extra.json` | `instagram.net`, `instagramstatic-a.akamaihd.net` |
+| Pornhub | `rules/geosite-pornhub.srs` | SagerNet `sing-geosite` |
+| Pornhub extra | `rules/pornhub-extra.json` | `pornhub.net` |
 | Meta-extra | `rules/meta-extra.json` | локальный список |
 
 `meta-extra.json` содержит суффиксы:
 `meta.com`, `meta.net`, `metacdn.net`, `metausercontent.com`, `meta.ai`,
 `metaaiusercontent.com`, `oculuscdn.net`.
 
+`instagram-extra.json`: `instagram.net`, `instagramstatic-a.akamaihd.net`.
+`pornhub-extra.json`: `pornhub.net`.
+
+Threads (`threads.net`) — отдельный сервис Meta и в набор Instagram не входит.
+Если он нужен, добавь его отдельно (с согласованием).
+
 `.srs` — бинарные rule-set'ы. Не редактируй их вручную; для обновления скачай новые и проверь.
-Бинарные файлы и `meta-extra.json` продублированы в репозитории в [`rules/`](../rules/).
-Сервисы не удаляются из встроенных наборов через ручной список: чтобы убрать Facebook или YouTube
-целиком, нужно править `router-config.json` и переустанавливать конфиг (с бэкапом).
+Бинарные файлы и локальные JSON продублированы в репозитории в [`rules/`](../rules/).
+Сервисы не удаляются из встроенных наборов через ручной список: чтобы убрать Facebook, YouTube,
+Instagram или Pornhub целиком, нужно править `router-config.json` и переустанавливать конфиг
+(с бэкапом).
 
 ## Ручной белый список
 
@@ -173,7 +188,8 @@ curl -sS https://ipinfo.io/ip                # снова домашний
 ## Ограничения
 
 - **UDP не идёт через WebSocket.** Текущий транспорт VLESS+WS+TLS обслужит TCP; QUIC блокируется.
-  Это нормально для YouTube/Facebook/Oculus-сервисов, но не для UDP-игр и части VoIP/QUIC-сервисов.
+  Это нормально для YouTube/Facebook/Instagram/Pornhub/Oculus-сервисов, но не для UDP-игр
+  и части VoIP/QUIC-сервисов.
 - **Quest**: текущие правила покрывают Oculus/Meta-домены; сторонние игровые серверы — нет.
   Полный туннель шлема потребует отдельного правила по IP/MAC (и UDP всё равно останется ограничен).
 - **IP/CIDR**: сейчас нет ни одной записи; механизм готов. Для добавления используй ручной список.
@@ -190,4 +206,5 @@ curl -sS https://ipinfo.io/ip                # снова домашний
 - Единичные домены/поддомены — ручной список.
 - Много доменов и CDN — лучше отдельный source rule-set и одна строка в конфиге; согласуй с
   пользователем и протестируй. Не тащи в список широкие ASN/`.ru`.
-- Если сервис уже есть в `geosite-youtube/facebook/oculus`, добавлять его в ручной список не нужно.
+- Если сервис уже есть в `geosite-youtube/facebook/oculus/instagram/pornhub`, добавлять его
+  в ручной список не нужно.
