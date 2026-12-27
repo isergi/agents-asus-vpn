@@ -1,0 +1,16 @@
+diff --git a/sbhelper/main.go b/sbhelper/main.go
+index 5ee7879..c8001cc 100644
+--- a/sbhelper/main.go
++++ b/sbhelper/main.go
+@@ -7,8 +7,9 @@ import (
+ 	"os"
+ 	"strconv"
+ 	"strings"
+-	// 路由器上 zoneinfo 只在 /rom 下，Go 找不到。内嵌时区数据，TZ 为 IANA 名称时仍输出本地时间。
+-	_ "time/tzdata"
++	// ROUTER PATCH: the Homebrew Go 1.27 build lacks the time/tzdata package.
++	// The router exposes /etc/localtime -> /rom/usr/share/zoneinfo, so system
++	// time zone loading is used instead of the embedded tzdata.
+ )
+ 
+ var commands = map[string]struct {

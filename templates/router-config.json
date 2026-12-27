@@ -1,0 +1,123 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "local",
+        "server": "192.168.73.1"
+      },
+      {
+        "type": "https",
+        "tag": "remote",
+        "server": "1.1.1.1",
+        "detour": "proxy"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": [
+          "youtube",
+          "facebook",
+          "oculus",
+          "meta-extra",
+          "manual-domains"
+        ],
+        "server": "remote"
+      }
+    ],
+    "final": "local"
+  },
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "proxy",
+      "server": "shopify.isergi.ru",
+      "server_port": 8444,
+      "uuid": "<VLESS_UUID>",
+      "packet_encoding": "xudp",
+      "tls": {
+        "enabled": true,
+        "server_name": "shopify.isergi.ru",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/shopify",
+        "headers": {
+          "Host": "shopify.isergi.ru"
+        }
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "default_domain_resolver": {
+      "server": "local"
+    },
+    "rule_set": [
+      {
+        "type": "local",
+        "tag": "youtube",
+        "format": "binary",
+        "path": "rules/geosite-youtube.srs"
+      },
+      {
+        "type": "local",
+        "tag": "facebook",
+        "format": "binary",
+        "path": "rules/geosite-facebook.srs"
+      },
+      {
+        "type": "local",
+        "tag": "oculus",
+        "format": "binary",
+        "path": "rules/geosite-oculus.srs"
+      },
+      {
+        "type": "local",
+        "tag": "meta-extra",
+        "format": "source",
+        "path": "rules/meta-extra.json"
+      },
+      {
+        "type": "local",
+        "tag": "manual-domains",
+        "format": "source",
+        "path": "rules/manual-domains.json"
+      },
+      {
+        "type": "local",
+        "tag": "manual-ips",
+        "format": "source",
+        "path": "rules/manual-ips.json"
+      }
+    ],
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "youtube",
+          "facebook",
+          "oculus",
+          "meta-extra",
+          "manual-domains",
+          "manual-ips"
+        ],
+        "outbound": "proxy"
+      }
+    ],
+    "final": "direct"
+  }
+}

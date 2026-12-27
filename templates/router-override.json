@@ -1,0 +1,10 @@
+{
+  "log_level": "warn",
+  "mixed_enable": false,
+  "mixed_port": 7890,
+  "mixed_user": "",
+  "mixed_pass": "",
+  "block_quic": true,
+  "route_mode": "rule",
+  "ipv6_strategy": "prefer_ipv4"
+}

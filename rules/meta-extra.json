@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "domain_suffix": [
+        "meta.com",
+        "meta.net",
+        "metacdn.net",
+        "metausercontent.com",
+        "meta.ai",
+        "metaaiusercontent.com",
+        "oculuscdn.net"
+      ]
+    }
+  ]
+}

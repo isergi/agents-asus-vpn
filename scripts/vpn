@@ -1,0 +1,48 @@
+#!/bin/sh
+# Control the sing-box-merlin addon.
+# Usage: vpn on|off|all|manual|status
+PATH=/opt/bin:/opt/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+SETTINGS=/jffs/addons/custom_settings.txt
+FLAG=/jffs/configs/vpn-all-devices
+SB=/jffs/addons/singbox/singbox.sh
+[ -f "$SETTINGS" ] || : > "$SETTINGS"
+get_key() {
+  sed -n "s/^$1 //p" "$SETTINGS" | head -n 1
+}
+set_key() {
+  _k=$1; _v=$2
+  _tmp="$SETTINGS.vpn.$$"
+  awk -v k="$_k" -v v="$_v" '
+    BEGIN { done=0 }
+    $1 == k { print k " " v; done=1; next }
+    { print }
+    END { if (!done) print k " " v }
+  ' "$SETTINGS" > "$_tmp" && chmod 0644 "$_tmp" && mv "$_tmp" "$SETTINGS"
+}
+case "${1:-}" in
+  on)
+    set_key singbox_enable 1
+    "$SB" restart >/dev/null 2>&1
+    [ -f "$FLAG" ] && /jffs/scripts/vpn-autoclients.sh
+    ;;
+  off)
+    set_key singbox_enable 0
+    "$SB" restart >/dev/null 2>&1
+    ;;
+  all)
+    touch "$FLAG"
+    /jffs/scripts/vpn-autoclients.sh
+    ;;
+  manual)
+    rm -f "$FLAG"
+    ;;
+  status)
+    printf 'enabled=%s\n' "$(get_key singbox_enable)"
+    if [ -f "$FLAG" ]; then echo 'mode=all'; else echo 'mode=manual'; fi
+    printf 'clients=%s\n' "$(get_key singbox_clients)"
+    ;;
+  *)
+    echo 'Usage: vpn on|off|all|manual|status' >&2
+    exit 2
+    ;;
+esac

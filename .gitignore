@@ -1,0 +1,18 @@
+# Never commit secrets or local runtime material.
+.DS_Store
+*.log
+.gocache/
+.gotmp/
+.env
+secrets/
+keys/
+*.pem
+*.key
+*privkey*
+api.secret
+known_hosts
+/router-config-vpn.json
+/router-config-*.json
+/vps-xray-server.json
+/vps-client-link.txt
+/router-override-*.json

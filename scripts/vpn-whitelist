@@ -1,0 +1,230 @@
+#!/bin/sh
+# Manage the manual VPN whitelist.
+# Storage: /opt/share/singbox/whitelist.txt (one domain, IPv4 or IPv4/CIDR per line).
+# Domains use domain-suffix matching (subdomains are included).
+# Usage: vpn-whitelist list | add <entry>... | remove <entry>... | reload
+PATH=/opt/bin:/opt/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+WL=/opt/share/singbox/whitelist.txt
+DOM_JSON=/opt/share/singbox/rules/manual-domains.json
+IP_JSON=/opt/share/singbox/rules/manual-ips.json
+SB=/jffs/addons/singbox/singbox.sh
+TMP="/tmp/vpn-whitelist.$$"
+
+fail() {
+  printf 'Ошибка: %s\n' "$*" >&2
+  exit 1
+}
+
+usage() {
+  cat <<'EOF'
+Использование:
+  vpn-whitelist list
+  vpn-whitelist add <домен|IPv4|IPv4/CIDR> [...]
+  vpn-whitelist remove <домен|IPv4|IPv4/CIDR> [...]
+  vpn-whitelist reload
+
+Файл списка: /opt/share/singbox/whitelist.txt
+Домен соответствует самому себе и поддоменам.
+Для IP без маски используется /32.
+Комментарии в файле начинаются с #.
+EOF
+}
+
+trim() {
+  printf '%s' "$1" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
+}
+
+canon_ip() {
+  _s=$(printf '%s' "$1" | tr 'A-Z' 'a-z')
+  case "$_s" in
+    */*) _ip=${_s%/*}; _pfx=${_s#*/} ;;
+    *)   _ip=$_s; _pfx=32 ;;
+  esac
+  case "$_pfx" in ''|*[!0-9]*) return 1 ;; esac
+  [ "$_pfx" -ge 0 ] 2>/dev/null && [ "$_pfx" -le 32 ] || return 1
+  printf '%s' "$_ip" | awk -F. '
+    function oct(v) { return v ~ /^[0-9]+$/ && v + 0 >= 0 && v + 0 <= 255 }
+    NF == 4 { if (oct($1) && oct($2) && oct($3) && oct($4)) ok = 1 }
+    END { exit !ok }
+  ' || return 1
+  printf '%s/%s\n' "$_ip" "$_pfx"
+}
+
+canon_domain() {
+  _d=$(printf '%s' "$1" | tr 'A-Z' 'a-z')
+  _d=${_d#\*.}
+  _d=${_d%.}
+  [ -n "$_d" ] || return 1
+  case "$_d" in *[!a-z0-9._-]*) return 1 ;; esac
+  case "$_d" in *.*) : ;; *) return 1 ;; esac
+  printf '%s' "$_d" | awk '
+    BEGIN { ok = 1 }
+    {
+      n = split($0, a, ".")
+      if (n < 2) ok = 0
+      for (i = 1; i <= n; i++) {
+        if (a[i] == "" || length(a[i]) > 63) ok = 0
+        if (a[i] !~ /^[a-z0-9_]([a-z0-9_-]*[a-z0-9_])?$/) ok = 0
+      }
+    }
+    END { exit !ok }
+  ' || return 1
+  printf '%s\n' "$_d"
+}
+
+normalize_entry() {
+  _raw=$(trim "$1")
+  [ -n "$_raw" ] || return 1
+  case "$_raw" in
+    *[!0-9./]*) canon_domain "$_raw" ;;
+    *) canon_ip "$_raw" ;;
+  esac
+}
+
+collect_entries() {
+  : > "$TMP/new"
+  for _arg in "$@"; do
+    _norm=$(normalize_entry "$_arg") || fail "некорректная запись: $_arg"
+    printf '%s\n' "$_norm" >> "$TMP/new"
+  done
+}
+
+write_domains() {
+  _out="$DOM_JSON.new"
+  {
+    printf '{\n  "version": 3,\n  "rules": ['
+    _first=1
+    while IFS= read -r _d; do
+      [ -n "$_d" ] || continue
+      if [ "$_first" = 1 ]; then printf '\n'; _first=0; else printf ',\n'; fi
+      printf '    {"domain_suffix": ["%s"]}' "$_d"
+    done < "$1"
+    if [ "$_first" = 1 ]; then printf ']\n}\n'; else printf '\n  ]\n}\n'; fi
+  } > "$_out" || return 1
+  chmod 0644 "$_out" && mv "$_out" "$DOM_JSON"
+}
+
+write_ips() {
+  _out="$IP_JSON.new"
+  {
+    printf '{\n  "version": 3,\n  "rules": ['
+    _first=1
+    while IFS= read -r _ip; do
+      [ -n "$_ip" ] || continue
+      if [ "$_first" = 1 ]; then printf '\n'; _first=0; else printf ',\n'; fi
+      printf '    {"ip_cidr": ["%s"]}' "$_ip"
+    done < "$1"
+    if [ "$_first" = 1 ]; then printf ']\n}\n'; else printf '\n  ]\n}\n'; fi
+  } > "$_out" || return 1
+  chmod 0644 "$_out" && mv "$_out" "$IP_JSON"
+}
+
+rebuild() {
+  : > "$TMP/domains"
+  : > "$TMP/ips"
+  _ln=0
+  while IFS= read -r _line || [ -n "$_line" ]; do
+    _ln=$((_ln + 1))
+    _raw=$(printf '%s' "$_line" | sed 's/#.*//' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    [ -n "$_raw" ] || continue
+    case "$_raw" in
+      *[!0-9./]*)
+        _norm=$(canon_domain "$_raw") || fail "строка $_ln: некорректный домен: $_raw"
+        printf '%s\n' "$_norm" >> "$TMP/domains"
+        ;;
+      *)
+        _norm=$(canon_ip "$_raw") || fail "строка $_ln: некорректный IP/CIDR: $_raw"
+        printf '%s\n' "$_norm" >> "$TMP/ips"
+        ;;
+    esac
+  done < "$WL"
+  sort -u "$TMP/domains" > "$TMP/domains.sorted" || fail "не удалось отсортировать домены"
+  sort -u "$TMP/ips" > "$TMP/ips.sorted" || fail "не удалось отсортировать IP"
+  write_domains "$TMP/domains.sorted" || fail "не удалось записать manual-domains.json"
+  write_ips "$TMP/ips.sorted" || fail "не удалось записать manual-ips.json"
+  if [ "$(sed -n 's/^singbox_enable //p' /jffs/addons/custom_settings.txt 2>/dev/null | head -n 1)" = 1 ]; then
+    "$SB" restart > "$TMP/apply.log" 2>&1 || {
+      tail -20 "$TMP/apply.log" >&2
+      fail "список сохранён, но sing-box не применил конфигурацию"
+    }
+    printf 'Применено. Доменов: %s, IP/CIDR: %s\n' \
+      "$(wc -l < "$TMP/domains.sorted" | tr -d ' ')" \
+      "$(wc -l < "$TMP/ips.sorted" | tr -d ' ')"
+  else
+    printf 'Список сохранён (VPN сейчас выключен). Доменов: %s, IP/CIDR: %s\n' \
+      "$(wc -l < "$TMP/domains.sorted" | tr -d ' ')" \
+      "$(wc -l < "$TMP/ips.sorted" | tr -d ' ')"
+  fi
+}
+
+[ -d /opt/share/singbox ] || fail "/opt/share/singbox не найден"
+[ -x "$SB" ] || fail "$SB не найден"
+mkdir -p /opt/share/singbox/rules "$TMP" || fail "не удалось создать каталоги"
+if [ ! -f "$WL" ]; then
+  cat > "$WL" <<'EOF'
+# Ручной белый список VPN.
+# Одна запись в строке: домен, IPv4 или IPv4/CIDR.
+# Домен включает поддомены. Комментарии начинаются с #.
+# Применение: vpn-whitelist reload
+EOF
+fi
+trap 'rm -rf "$TMP"' EXIT HUP INT TERM
+
+case "${1:-}" in
+  list)
+    cat "$WL"
+    ;;
+  add)
+    shift
+    [ "$#" -gt 0 ] || usage
+    collect_entries "$@"
+    cp "$WL" "$TMP/wl" || fail "не удалось прочитать $WL"
+    _changed=0
+    while IFS= read -r _norm; do
+      if ! grep -qxF "$_norm" "$TMP/wl"; then
+        printf '%s\n' "$_norm" >> "$TMP/wl"
+        _changed=1
+      else
+        printf 'Уже есть: %s\n' "$_norm"
+      fi
+    done < "$TMP/new"
+    if [ "$_changed" = 1 ]; then
+      mv "$TMP/wl" "$WL"
+      rebuild
+    else
+      echo 'Изменений нет.'
+    fi
+    ;;
+  remove)
+    shift
+    [ "$#" -gt 0 ] || usage
+    collect_entries "$@"
+    cp "$WL" "$TMP/wl" || fail "не удалось прочитать $WL"
+    _changed=0
+    while IFS= read -r _norm; do
+      if grep -qxF "$_norm" "$TMP/wl"; then
+        grep -vxF "$_norm" "$TMP/wl" > "$TMP/wl.next" || true
+        mv "$TMP/wl.next" "$TMP/wl"
+        _changed=1
+      else
+        printf 'Не найдено: %s\n' "$_norm"
+      fi
+    done < "$TMP/new"
+    if [ "$_changed" = 1 ]; then
+      mv "$TMP/wl" "$WL"
+      rebuild
+    else
+      echo 'Изменений нет.'
+    fi
+    ;;
+  reload)
+    rebuild
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
