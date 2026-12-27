@@ -19,6 +19,7 @@
   - Oculus/Meta (rule-set `geosite-oculus` + локальный `meta-extra.json`);
   - Instagram (rule-set `geosite-instagram` + локальный `instagram-extra.json`);
   - Pornhub (rule-set `geosite-pornhub` + локальный `pornhub-extra.json`);
+  - ChatGPT/OpenAI (rule-set `geosite-openai`);
   - дополнительные домены/IP из ручного белого списка.
 - Всё остальное, включая российский трафик, идёт **напрямую**.
 - Все LAN-устройства сейчас выбраны автоматически; новые устройства добавляются в течение минуты.
@@ -36,7 +37,7 @@ LAN 192.168.73.0/24
         ▼
 ASUS RT-AX88U ── VLESS + WS + TLS :8444 ──► VPS 135.136.177.229 (Xray)
    │                                                  │
-   │ только whitelist                                └─► YouTube / Facebook / Meta / Oculus / Instagram / Pornhub
+   │ только whitelist                                └─► YouTube / Facebook / Meta / Oculus / Instagram / Pornhub / ChatGPT
    └─ всё остальное — direct (включая РФ)
 ```
 
@@ -164,6 +165,7 @@ ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn-whitelist remove example.com'
 - нужен ли доступ к 443 с домашнего интернета (потребует Cloudflare/CDN);
 - нужен ли полный туннель для Quest;
 - трансляция Quest → Chrome: добиться успешной трансляции и зафиксировать причину (WebRTC/STUN/TURN);
+- проверить ChatGPT voice/WebRTC (LiveKit): текст и API уже доступны, голос не тестировался;
 - нужны ли ограничения/исключения для российского трафика сверх финального `direct`;
 - стоит ли включать более строгую защиту VPS (UFW, отключение парольного SSH);
 - актуальный полный reboot-тест именно с WS+TLS-конфигурацией (механизм автозапуска проверялся ранее).

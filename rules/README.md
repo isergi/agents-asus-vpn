@@ -11,6 +11,7 @@
 | `instagram-extra.json` | source | `instagram.net`, `instagramstatic-a.akamaihd.net` |
 | `geosite-pornhub.srs` | binary | Домены Pornhub |
 | `pornhub-extra.json` | source | `pornhub.net` |
+| `geosite-openai.srs` | binary | ChatGPT/OpenAI и связанные сервисы |
 | `meta-extra.json` | source | Локальные Meta/Oculus-домены |
 
 `.srs` — бинарные rule-set'ы из [SagerNet sing-geosite](https://github.com/SagerNet/sing-geosite)

@@ -27,6 +27,7 @@
           "instagram-extra",
           "pornhub",
           "pornhub-extra",
+          "openai",
           "manual-domains"
         ],
         "server": "remote"
@@ -127,6 +128,12 @@
         "tag": "pornhub-extra",
         "format": "source",
         "path": "rules/pornhub-extra.json"
+      },
+      {
+        "type": "local",
+        "tag": "openai",
+        "format": "binary",
+        "path": "rules/geosite-openai.srs"
       }
     ],
     "rules": [
@@ -144,6 +151,7 @@
           "instagram-extra",
           "pornhub",
           "pornhub-extra",
+          "openai",
           "manual-domains",
           "manual-ips"
         ],

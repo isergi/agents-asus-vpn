@@ -16,6 +16,7 @@
    - `instagram-extra` — локальный JSON с доп. доменами Instagram;
    - `pornhub` — `geosite-pornhub.srs`;
    - `pornhub-extra` — локальный JSON с доп. доменом Pornhub;
+   - `openai` — `geosite-openai.srs` (ChatGPT/OpenAI);
    - `meta-extra` — локальный JSON с доменами Meta/Oculus CDN.
 2. Ручной список:
    - `manual-domains` — JSON, генерируется из `whitelist.txt`;
@@ -35,7 +36,7 @@
 
 ```json
 {
-  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "manual-domains", "manual-ips"],
+  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "openai", "manual-domains", "manual-ips"],
   "outbound": "proxy"
 }
 ```
@@ -46,7 +47,7 @@ DNS:
 
 ```json
 {
-  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "manual-domains"],
+  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "openai", "manual-domains"],
   "server": "remote"
 }
 ```
@@ -75,6 +76,7 @@ DNS:
 | Instagram extra | `rules/instagram-extra.json` | `instagram.net`, `instagramstatic-a.akamaihd.net` |
 | Pornhub | `rules/geosite-pornhub.srs` | SagerNet `sing-geosite` |
 | Pornhub extra | `rules/pornhub-extra.json` | `pornhub.net` |
+| ChatGPT/OpenAI | `rules/geosite-openai.srs` | SagerNet `sing-geosite` |
 | Meta-extra | `rules/meta-extra.json` | локальный список |
 
 `meta-extra.json` содержит суффиксы:
@@ -87,11 +89,16 @@ DNS:
 Threads (`threads.net`) — отдельный сервис Meta и в набор Instagram не входит.
 Если он нужен, добавь его отдельно (с согласованием).
 
+`geosite-openai` — это ChatGPT/OpenAI: `chatgpt.com`, `openai.com`, `oaistatic.com`,
+`oaiusercontent.com`, `chatgpt.livekit.cloud`, `sora.com` и др. Веб-интерфейс и API проверены
+через роутер; голосовой/WebRTC-режим (LiveKit) отдельно не тестировался. Если голос не заработает,
+может понадобиться IP-маршрутизация LiveKit по аналогии с Meta WebRTC (см. `docs/09`).
+
 `.srs` — бинарные rule-set'ы. Не редактируй их вручную; для обновления скачай новые и проверь.
 Бинарные файлы и локальные JSON продублированы в репозитории в [`rules/`](../rules/).
 Сервисы не удаляются из встроенных наборов через ручной список: чтобы убрать Facebook, YouTube,
-Instagram или Pornhub целиком, нужно править `router-config.json` и переустанавливать конфиг
-(с бэкапом).
+Instagram, Pornhub или ChatGPT целиком, нужно править `router-config.json` и переустанавливать
+конфиг (с бэкапом).
 
 ## Ручной белый список
 
@@ -209,5 +216,5 @@ curl -sS https://ipinfo.io/ip                # снова домашний
 - Единичные домены/поддомены — ручной список.
 - Много доменов и CDN — лучше отдельный source rule-set и одна строка в конфиге; согласуй с
   пользователем и протестируй. Не тащи в список широкие ASN/`.ru`.
-- Если сервис уже есть в `geosite-youtube/facebook/oculus/instagram/pornhub`, добавлять его
-  в ручной список не нужно.
+- Если сервис уже есть в `geosite-youtube/facebook/oculus/instagram/pornhub/openai`, добавлять
+  его в ручной список не нужно.

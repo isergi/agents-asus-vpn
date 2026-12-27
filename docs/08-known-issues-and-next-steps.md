@@ -1,6 +1,6 @@
 # Открытые вопросы и следующие шаги
 
-Снимок: 2026-12-27. Основная задача (YouTube/Facebook/Oculus/Instagram/Pornhub для всех устройств) работает.
+Снимок: 2026-12-27. Основная задача (YouTube/Facebook/Oculus/Instagram/Pornhub/ChatGPT для всех устройств) работает.
 
 ## Открытые вопросы
 
@@ -42,6 +42,15 @@
 - Нужно проверить совпадение аккаунта Meta, открыть `chrome://webrtc-internals` и
   посмотреть ICE/TURN-ошибки; при необходимости расширить/уточнить диапазоны.
 - Эти три CIDR не удалять до отдельного решения.
+
+### 3b. ChatGPT voice/WebRTC
+
+- Текст/API ChatGPT работают через VPN (`chatgpt.com` → 200, OpenAI API → 401).
+- В `geosite-openai` входят LiveKit-домены (`chatgpt.livekit.cloud`, `host.livekit.cloud`,
+  `turn.livekit.cloud`), но голосовой WebRTC-режим не тестировался.
+- Прямой UDP до части зарубежных сервисов режется; если голос ChatGPT не заработает,
+  может понадобиться IP-маршрутизация LiveKit (аналогично Meta WebRTC) и проверка
+  `chrome://webrtc-internals`.
 
 ### 4. SOCKS5-контейнер и `mtproto-proxy`
 

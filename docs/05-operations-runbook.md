@@ -27,6 +27,7 @@ curl -sS -o /dev/null -w 'youtube=%{http_code}\n' https://www.youtube.com/robots
 curl -sS -o /dev/null -w 'facebook=%{http_code}\n' https://www.facebook.com/
 curl -sS -o /dev/null -w 'instagram=%{http_code}\n' https://www.instagram.com/robots.txt
 curl -sS -o /dev/null -w 'pornhub=%{http_code}\n' https://www.pornhub.com/robots.txt
+curl -sS -o /dev/null -w 'chatgpt=%{http_code}\n' https://chatgpt.com/robots.txt
 curl -sS --max-time 10 https://api.ipify.org; echo
 ```
 

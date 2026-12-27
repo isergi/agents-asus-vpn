@@ -13,7 +13,8 @@
 4. **VPS.** На `135.136.177.229` настроен Xray 26.12.22 с VLESS+REALITY на 443/8443.
 5. **Смена требований.** Пользователь попросил пускать через VPN не весь заграничный трафик,
    а только определённые домены/IP. Состав: YouTube, Facebook, Oculus/все сервисы Quest,
-   позже — Instagram и Pornhub. Устройства: сначала все, потом при необходимости — выборочно.
+   позже — Instagram, Pornhub и ChatGPT/OpenAI. Устройства: сначала все, потом при
+   необходимости — выборочно.
 6. **Белый список.** Добавлены rule-set'ы YouTube/Facebook/Oculus и локальный `meta-extra`.
    Всё остальное — direct; DNS для whitelist — через VPS.
 7. **Авторежим всех устройств.** Реализован cron `/jffs/scripts/vpn-autoclients.sh` с флагом
@@ -47,6 +48,11 @@
     подтверждена, вопрос открыт (см. `docs/09-casting-to-browser.md`).
     Попутно установлено, что VLESS+WS+TLS умеет передавать UDP — прежнее утверждение
     «WebSocket TCP-only» было неверным и исправлено.
+15. **ChatGPT/OpenAI.** Добавлен сервисный rule-set `geosite-openai` (ChatGPT, OpenAI API,
+    `oaistatic.com`, `oaiusercontent.com`, `chatgpt.livekit.cloud`, LiveKit и др.).
+    Включён в route- и DNS-правила. Проверка: `chatgpt.com` до добавления отдавал `403`,
+    после — `200`; `api.openai.com` — `401` (доступен, требуется авторизация);
+    `chat.openai.com` — `308`. Голос/WebRTC не тестировался.
 
 ## Ключевые решения и причины
 
@@ -129,6 +135,9 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 | Router: YouTube / Facebook / Oculus | 200 / 200 / 400-301 (ожидаемо) |
 | Router: Instagram | до whitelist — `000`; после — `200` (DNS через VPS дал другой IP) |
 | Router: Pornhub | `200` (robots.txt и главная) |
+| Router: ChatGPT | до whitelist — `403`; после — `200` (`chatgpt.com`) |
+| Router: OpenAI API | `401` (эндпоинт доступен, требуется токен) |
+| Router: `chat.openai.com` | `308` |
 | Router: `api.ipify.org` (не в whitelist) | домашний IP |
 | `vpn-whitelist add ipinfo.io` | трафик пошёл через VPS; после remove — домой |
 | IP/CIDR add/remove | работает |
@@ -146,6 +155,7 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 - Использование поддомена `shopify.isergi.ru`.
 - Публикация этих знаний в репозитории.
 - Добавление Instagram и Pornhub в общий whitelist.
+- Добавление ChatGPT/OpenAI в общий whitelist.
 - Осмотр открытого Chrome и диагностика трансляции Quest → Chrome.
 
 Не согласовано: удаление `amnezia-socks5proxy`/`mtproto-proxy`, переход на Cloudflare,
