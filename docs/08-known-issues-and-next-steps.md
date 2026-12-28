@@ -1,6 +1,6 @@
 # Открытые вопросы и следующие шаги
 
-Снимок: 2026-12-28. Основная задача (YouTube/Facebook/Oculus/Instagram/Pornhub/ChatGPT для всех устройств) работает.
+Снимок: 2026-12-28. Основная задача (YouTube/Facebook/Oculus/Instagram/Pornhub/ChatGPT/SideQuest для всех устройств) работает.
 
 ## Открытые вопросы
 

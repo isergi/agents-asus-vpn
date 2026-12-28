@@ -28,6 +28,7 @@
           "pornhub",
           "pornhub-extra",
           "openai",
+          "sidequest",
           "manual-domains"
         ],
         "server": "remote"
@@ -134,6 +135,12 @@
         "tag": "openai",
         "format": "binary",
         "path": "rules/geosite-openai.srs"
+      },
+      {
+        "type": "local",
+        "tag": "sidequest",
+        "format": "source",
+        "path": "rules/sidequest.json"
       }
     ],
     "rules": [
@@ -152,6 +159,7 @@
           "pornhub",
           "pornhub-extra",
           "openai",
+          "sidequest",
           "manual-domains",
           "manual-ips"
         ],

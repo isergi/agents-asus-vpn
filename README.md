@@ -25,6 +25,8 @@
   - Instagram (rule-set `geosite-instagram` + локальный `instagram-extra.json`);
   - Pornhub (rule-set `geosite-pornhub` + локальный `pornhub-extra.json`);
   - ChatGPT/OpenAI (rule-set `geosite-openai`);
+  - SideQuest (локальный rule-set `sidequest`: `sidequestvr.com`, `sdq.st`, `altvr.app`,
+    `bant.ing`, `worldspace.host`);
   - дополнительные домены/IP из ручного белого списка.
 - Всё остальное, включая российский трафик, идёт **напрямую**.
 - Все LAN-устройства сейчас выбраны автоматически; новые устройства добавляются в течение минуты.
@@ -42,7 +44,7 @@ LAN 192.168.73.0/24
         ▼
 ASUS RT-AX88U ── VLESS + WS + TLS :8444 ──► VPS 103.85.115.104 (Xray)
    │                                                  │
-   │ только whitelist                                └─► YouTube / Facebook / Meta / Oculus / Instagram / Pornhub / ChatGPT
+   │ только whitelist                                └─► YouTube / Facebook / Meta / Oculus / Instagram / Pornhub / ChatGPT / SideQuest
    └─ всё остальное — direct (включая РФ)
 ```
 
@@ -106,6 +108,8 @@ ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn-whitelist remove example.com'
   «Трансляция остановлена». Quest находится в сети (`192.168.73.23`, Meta MAC) и выбран в
   авторежиме. Диагностика и текущие шаги — [`docs/09-casting-to-browser.md`](docs/09-casting-to-browser.md).
 - Текущие правила покрывают Oculus/Meta-сервисы, но не сторонние игровые серверы Quest.
+- **SideQuest** маршрутизируется по локальному списку. Сторонние CDN/аналитика (Google, jsDelivr,
+  Stripe, Hotjar, CookieYes, imgur и т.п.) в него не входят и идут по общим правилам.
 - **Полный туннель для всего трафика не включать.** Режим маршрутизации должен оставаться `rule`, финальное правило — `direct`.
 - **Поддомен `world.zvukoryata.ru` занят под VPN** и не является веб-сайтом. A-запись должна оставаться на `103.85.115.104`.
   От неё зависят работа VPN и автопродление сертификата.

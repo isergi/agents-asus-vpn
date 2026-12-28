@@ -79,6 +79,7 @@ USB-флешка: метка `ENTWARE`, ext4, 3.6 GiB, занято ~116 МиБ.
   - `geosite-instagram.srs`, `instagram-extra.json`;
   - `geosite-pornhub.srs`, `pornhub-extra.json`;
   - `geosite-openai.srs`;
+  - `sidequest.json`;
   - `meta-extra.json`;
   - `manual-domains.json` и `manual-ips.json` — генерируются `vpn-whitelist`.
 - `/opt/share/singbox/whitelist.txt` — ручной список (наш механизм).
@@ -119,8 +120,8 @@ singbox_rmem      system
 - `route.default_domain_resolver` = local.
 - Override: log_level `warn`, mixed выключен, block_quic `true`, route_mode `rule`,
   ipv6_strategy `prefer_ipv4`.
-- Встроенные сервисы: YouTube, Facebook, Oculus/Meta, Instagram, Pornhub, ChatGPT/OpenAI.
-  Ручной список содержит
+- Встроенные/сервисные наборы: YouTube, Facebook, Oculus/Meta, Instagram, Pornhub,
+  ChatGPT/OpenAI, SideQuest. Ручной список содержит
   три CIDR Meta WebRTC (`157.240.205.0/24`, `31.13.72.0/24`, `57.144.222.0/24`) для трансляции
   Quest → Chrome; см. `docs/09`.
 - Подробности и управление — в [`04-routing-and-whitelist.md`](04-routing-and-whitelist.md).

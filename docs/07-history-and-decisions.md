@@ -13,7 +13,7 @@
 4. **VPS.** На `135.136.177.229` настроен Xray 26.12.22 с VLESS+REALITY на 443/8443.
 5. **Смена требований.** Пользователь попросил пускать через VPN не весь заграничный трафик,
    а только определённые домены/IP. Состав: YouTube, Facebook, Oculus/все сервисы Quest,
-   позже — Instagram, Pornhub и ChatGPT/OpenAI. Устройства: сначала все, потом при
+   позже — Instagram, Pornhub, ChatGPT/OpenAI и SideQuest. Устройства: сначала все, потом при
    необходимости — выборочно.
 6. **Белый список.** Добавлены rule-set'ы YouTube/Facebook/Oculus и локальный `meta-extra`.
    Всё остальное — direct; DNS для whitelist — через VPS.
@@ -62,6 +62,11 @@
     парольный SSH на нём не отключался. Полный reboot нового VPS проверен 2026-12-28 08:27 UTC:
     SSH через ~20 с, Xray/certbot/сертификат/порты в норме, трафик через роутер восстановился.
     Полная запись — в [`10-vps-migration-2026-12-28.md`](10-vps-migration-2026-12-28.md).
+17. **SideQuest.** Добавлен локальный rule-set `sidequest`: `sidequestvr.com`, `sdq.st`,
+    `altvr.app`, `bant.ing`, `worldspace.host` (взяты из `window.sq_url_cfg` сайта SideQuest).
+    Включён в route- и DNS-правила. Проверка через `sidequestvr.com/cdn-cgi/trace`,
+    `api.sidequestvr.com/cdn-cgi/trace`, `sdq.st`, `altvr.app`: egress `103.85.115.104`, loc `FI`.
+    Сторонние Google/jsDelivr/Stripe/Hotjar/CookieYes/imgur не включены.
 
 ## Ключевые решения и причины
 
@@ -160,6 +165,7 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 | Новый VPS: SSH ключом / только паролем | работает / `Permission denied (publickey)` |
 | Новый VPS: DNS/сертификат | A → `103.85.115.104`; Let's Encrypt до 2027-03-28 |
 | Новый VPS: полный reboot 2026-12-28 | SSH через ~20 с, Xray/certbot/сертификат/порты в норме, password auth no, трафик через роутер восстановился |
+| SideQuest trace через роутер | egress `103.85.115.104`, loc `FI` (`sidequestvr.com`, `api`, `sdq.st`, `altvr.app`) |
 
 ## Авторизации пользователя
 
@@ -172,6 +178,7 @@ DNS-зона на `reg.ru`, A-запись `shopify.isergi.ru` → VPS. Это �
 - Добавление ChatGPT/OpenAI в общий whitelist.
 - Миграция на VPS `103.85.115.104` / `world.zvukoryata.ru` и отключение парольного SSH
   на новом сервере.
+- Добавление SideQuest и связанных доменов в общий whitelist.
 - Осмотр открытого Chrome и диагностика трансляции Quest → Chrome.
 
 Не согласовано: выключение/удаление старого VPS, удаление `amnezia-socks5proxy`/`mtproto-proxy`,

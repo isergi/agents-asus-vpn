@@ -12,6 +12,7 @@
 | `geosite-pornhub.srs` | binary | Домены Pornhub |
 | `pornhub-extra.json` | source | `pornhub.net` |
 | `geosite-openai.srs` | binary | ChatGPT/OpenAI и связанные сервисы |
+| `sidequest.json` | source | SideQuest: `sidequestvr.com`, `sdq.st`, `altvr.app`, `bant.ing`, `worldspace.host` |
 | `meta-extra.json` | source | Локальные Meta/Oculus-домены |
 
 `.srs` — бинарные rule-set'ы из [SagerNet sing-geosite](https://github.com/SagerNet/sing-geosite)

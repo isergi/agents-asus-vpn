@@ -17,6 +17,8 @@
    - `pornhub` — `geosite-pornhub.srs`;
    - `pornhub-extra` — локальный JSON с доп. доменом Pornhub;
    - `openai` — `geosite-openai.srs` (ChatGPT/OpenAI);
+   - `sidequest` — локальный JSON: `sidequestvr.com`, `sdq.st`, `altvr.app`, `bant.ing`,
+     `worldspace.host`;
    - `meta-extra` — локальный JSON с доменами Meta/Oculus CDN.
 2. Ручной список:
    - `manual-domains` — JSON, генерируется из `whitelist.txt`;
@@ -36,7 +38,7 @@
 
 ```json
 {
-  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "openai", "manual-domains", "manual-ips"],
+  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "openai", "sidequest", "manual-domains", "manual-ips"],
   "outbound": "proxy"
 }
 ```
@@ -47,7 +49,7 @@ DNS:
 
 ```json
 {
-  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "openai", "manual-domains"],
+  "rule_set": ["youtube", "facebook", "oculus", "meta-extra", "instagram", "instagram-extra", "pornhub", "pornhub-extra", "openai", "sidequest", "manual-domains"],
   "server": "remote"
 }
 ```
@@ -77,6 +79,7 @@ DNS:
 | Pornhub | `rules/geosite-pornhub.srs` | SagerNet `sing-geosite` |
 | Pornhub extra | `rules/pornhub-extra.json` | `pornhub.net` |
 | ChatGPT/OpenAI | `rules/geosite-openai.srs` | SagerNet `sing-geosite` |
+| SideQuest | `rules/sidequest.json` | локальный список (5 доменов) |
 | Meta-extra | `rules/meta-extra.json` | локальный список |
 
 `meta-extra.json` содержит суффиксы:
@@ -97,8 +100,8 @@ Threads (`threads.net`) — отдельный сервис Meta и в набо�
 `.srs` — бинарные rule-set'ы. Не редактируй их вручную; для обновления скачай новые и проверь.
 Бинарные файлы и локальные JSON продублированы в репозитории в [`rules/`](../rules/).
 Сервисы не удаляются из встроенных наборов через ручной список: чтобы убрать Facebook, YouTube,
-Instagram, Pornhub или ChatGPT целиком, нужно править `router-config.json` и переустанавливать
-конфиг (с бэкапом).
+Instagram, Pornhub, ChatGPT или SideQuest целиком, нужно править `router-config.json` и
+переустанавливать конфиг (с бэкапом).
 
 ## Ручной белый список
 
@@ -216,5 +219,7 @@ curl -sS https://ipinfo.io/ip                # снова домашний
 - Единичные домены/поддомены — ручной список.
 - Много доменов и CDN — лучше отдельный source rule-set и одна строка в конфиге; согласуй с
   пользователем и протестируй. Не тащи в список широкие ASN/`.ru`.
-- Если сервис уже есть в `geosite-youtube/facebook/oculus/instagram/pornhub/openai`, добавлять
-  его в ручной список не нужно.
+- Если сервис уже есть в `geosite-youtube/facebook/oculus/instagram/pornhub/openai` или в
+  локальном `sidequest`, добавлять его в ручной список не нужно.
+- SideQuest: сторонние CDN/аналитика (Google, jsDelivr, Stripe, Hotjar, CookieYes, imgur и т.п.)
+  в набор не входят; они идут по общим правилам.

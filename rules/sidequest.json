@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "domain_suffix": [
+        "sidequestvr.com",
+        "sdq.st",
+        "altvr.app",
+        "bant.ing",
+        "worldspace.host"
+      ]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ Xray `active`, `Configuration OK`; сертификат действителен
 
 | Симптом | Куда смотреть |
 | --- | --- |
-| YouTube/Facebook/Oculus/Instagram/Pornhub/ChatGPT не открываются | router status → Xray → cert → A-запись → DPI |
+| YouTube/Facebook/Oculus/Instagram/Pornhub/ChatGPT/SideQuest не открываются | router status → Xray → cert → A-запись → DPI |
 | Трансляция Quest → Chrome: «Трансляция остановлена» | WebRTC/STUN/TURN, IP-диапазоны Meta, аккаунт, Chrome; см. `docs/09` |
 | Всё идёт напрямую | `route_mode`, `enabled`, выбранные устройства |
 | Всё идёт через VPS | `route_mode` = global, не должно |

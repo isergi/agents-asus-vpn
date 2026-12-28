@@ -31,7 +31,7 @@
   └───────────────────────┬──────────────────────────────────────┘
                           │
                           ▼
-   YouTube / Facebook / Oculus-Meta / Instagram / Pornhub / ChatGPT
+   YouTube / Facebook / Oculus-Meta / Instagram / Pornhub / ChatGPT / SideQuest
 ```
 
 Домен: **`world.zvukoryata.ru`**. A-запись указывает на `103.85.115.104`.
@@ -52,7 +52,7 @@ DNS-зона `zvukoryata.ru` обслуживается в `reg.ru` (`ns1.reg.ru
 2. DNS-запросы перехватываются. Для доменов из rule-set'ов используется DoH `1.1.1.1`
    через proxy; остальные разрешаются локальным `192.168.73.1` (финальное правило DNS — `local`).
 3. Трафик, совпавший с whitelist-правилами (YouTube, Facebook, Oculus/Meta, Instagram,
-   Pornhub, ChatGPT/OpenAI и ручной список), уходит через VLESS+WS+TLS на VPS.
+   Pornhub, ChatGPT/OpenAI, SideQuest и ручной список), уходит через VLESS+WS+TLS на VPS.
 4. Всё, что не совпало, идёт через `direct`. Финальное правило маршрута — `direct`.
    Российский трафик в обычном понимании в whitelist не входит.
 5. На VPS Xray принимает VLESS и выпускает трафик напрямую в интернет.

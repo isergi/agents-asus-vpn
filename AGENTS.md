@@ -9,7 +9,7 @@
 - Пользователь общается по-русски; отвечай по-русски.
 - Цель: через VPS должны идти только явно выбранные сервисы/домены/IP.
   Российский и прочий трафик должен идти напрямую.
-- Сейчас выбраны YouTube, Facebook, Oculus/Meta, Instagram, Pornhub и ChatGPT/OpenAI;
+- Сейчас выбраны YouTube, Facebook, Oculus/Meta, Instagram, Pornhub, ChatGPT/OpenAI и SideQuest;
   все LAN-устройства — автоматически.
   В будущем пользователь может захотеть выборочные устройства.
 - Пользователь одобрил прошивку Merlin, Entware, VLESS/REALITY, удаление Amnezia VPN
@@ -54,7 +54,8 @@ ssh -i "$KEY" root@135.136.177.229      # старый VPS (legacy/резерв)
   STUN-запросом через туннель. Не путать эти вещи и не писать обратное в документации.
 - Ручной белый список: `/opt/share/singbox/whitelist.txt`, команда `/jffs/scripts/vpn-whitelist`.
   Не используй `配置管理` для управления списком и не редактируй `.srs`-файлы вручную.
-- Встроенные сервисы — YouTube/Facebook/Oculus/Meta/Instagram/Pornhub/ChatGPT (geosite-openai).
+- Встроенные/сервисные наборы — YouTube/Facebook/Oculus/Meta/Instagram/Pornhub/ChatGPT
+  (geosite-openai)/SideQuest (локальный `sidequest.json`).
   В ручном списке сейчас три технических CIDR для WebRTC Meta:
   `157.240.205.0/24`, `31.13.72.0/24`, `57.144.222.0/24`.
   Это сделано для трансляции Quest → Chrome; не удалять без проверки и переноса в service rule-set
@@ -146,6 +147,7 @@ docker ps -a
 curl -sS -o /dev/null -w '%{http_code}\n' https://www.youtube.com/robots.txt
 curl -sS -o /dev/null -w '%{http_code}\n' https://www.facebook.com/
 curl -sS -o /dev/null -w '%{http_code}\n' https://chatgpt.com/robots.txt
+curl -sS https://sidequestvr.com/cdn-cgi/trace | grep -E '^(ip|loc)='
 curl -sS --max-time 15 https://api.ipify.org   # должно вернуть домашний IP, не VPS
 ```
 
@@ -159,7 +161,7 @@ curl -sS --max-time 15 https://api.ipify.org   # должно вернуть д�
    строк в ручном списке. Согласуй с пользователем.
 3. Не добавляй широкие диапазоны (`*.ru`, ASN целиком, Google ASN) без явного запроса:
    это нарушит требование «российский трафик напрямую».
-4. Если нужно **убрать** встроенный сервис (Facebook/YouTube/Oculus/Instagram/Pornhub/ChatGPT)
+4. Если нужно **убрать** встроенный сервис (Facebook/YouTube/Oculus/Instagram/Pornhub/ChatGPT/SideQuest)
    или исключить домен из него,
    это правка `router-config-vpn.json`/rule-set, а не ручной список. Сделай бэкап и переустанови конфиг.
 
