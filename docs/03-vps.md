@@ -92,7 +92,9 @@
 - Для отката: подменить конфиг, проверить `xray run -test`, `systemctl restart xray`.
 - При проблемах со службой: `journalctl -u xray -n 100 --no-pager`.
 - После перезагрузки VPS Xray должен подняться сам (сервис enabled). Проверить `systemctl is-active xray`.
-- Полный reboot нового VPS после миграции ещё не выполнялся.
+- Полный reboot нового VPS проверен 2026-12-28 08:27 UTC: SSH вернулся через ~20 с,
+  `xray` active, 443/8443/8444 слушают, `certbot.timer` active, сертификат на месте,
+  password auth по-прежнему `no`; трафик через роутер восстановился.
 
 ## Про мощность
 
