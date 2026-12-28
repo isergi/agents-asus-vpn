@@ -5,7 +5,8 @@
 ```bash
 KEY=/Users/isergi/Documents/deepseek-harness/default-workspace/router-setup/keys/proxy_rsa
 ROUTER=admin@192.168.73.1
-VPS=root@135.136.177.229
+VPS=root@103.85.115.104
+OLD_VPS=root@135.136.177.229   # legacy/резерв, не основной
 ```
 
 ## 1. Проверить состояние
@@ -31,7 +32,7 @@ curl -sS -o /dev/null -w 'chatgpt=%{http_code}\n' https://chatgpt.com/robots.txt
 curl -sS --max-time 10 https://api.ipify.org; echo
 ```
 
-Последний должен вернуть домашний IP (не `135.136.177.229`).
+Последний должен вернуть домашний IP (не `103.85.115.104`).
 
 ## 2. Включить / выключить
 
@@ -79,7 +80,7 @@ ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn-whitelist reload'
 
 ```bash
 ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn-whitelist add ipinfo.io'
-curl -sS https://ipinfo.io/ip      # должен быть 135.136.177.229
+curl -sS https://ipinfo.io/ip      # должен быть 103.85.115.104
 ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn-whitelist remove ipinfo.io'
 curl -sS https://ipinfo.io/ip      # домашний IP
 ```
@@ -146,7 +147,7 @@ ssh -i "$KEY" "$VPS" 'reboot'
   ssh -i "$KEY" "$VPS" 'certbot certificates; systemctl list-timers --all | grep certbot'
   ```
 - Продление `--standalone` использует порт 80. Перед ручным продлением убедись, что порт 80 свободен.
-- Не удаляй A-запись `shopify.isergi.ru` — иначе HTTP-01 не пройдёт.
+- Не удаляй A-запись `world.zvukoryata.ru` — иначе HTTP-01 не пройдёт.
 - `certbot renew --dry-run` может ждать случайную задержку (минуты); не запускай его через короткий
   SSH-таймаут и не оставляй висеть в фоне.
 - Если сертификат не продлился: проверить A-запись, порт 80, `/var/log/letsencrypt/letsencrypt.log`,
@@ -190,7 +191,7 @@ ssh -i "$KEY" "$ROUTER" '
 ssh -i "$KEY" "$VPS" '
   mkdir -p /root/backups
   tar -czf /root/backups/xray-$(date +%Y%m%d-%H%M).tar.gz \
-    /usr/local/etc/xray /etc/letsencrypt /root/xray-config-8443.json.bak
+    /usr/local/etc/xray /etc/letsencrypt /root/xray-config-world-20261228.json
 '
 ```
 
@@ -208,26 +209,31 @@ ssh -i "$KEY" "$VPS" '
 
 Только с явного разрешения пользователя:
 
-- `amnezia-socks5proxy` (порт 39288) — проверить, нужен ли он; порт открыт наружу.
-- `mtproto-proxy` (остановлен) — старый контейнер.
-- REALITY-входы 443/8443 на VPS — если станут не нужны как резерв.
-- старые образы/volumes Docker.
+- `amnezia-socks5proxy` (порт 39288) на старом VPS — проверить, нужен ли он; порт открыт наружу.
+- `mtproto-proxy` (остановлен) — старый контейнер на старом VPS.
+- REALITY-входы 443/8443 на новом VPS — если станут не нужны как резерв.
+- старые образы/volumes Docker (на старом VPS).
+- сам старый VPS `135.136.177.229` — выключение/удаление/ротация ключей.
 
 Не удаляй их «за компанию» с выполнением другой задачи.
 
 ## 12. Безопасность VPS
 
-Сейчас: root SSH с паролем разрешён, UFW неактивен, порт 39288 открыт.
-Любые изменения (перевод SSH на ключи, UFW, закрытие порта) — с согласия пользователя и с
-предварительной проверкой, что текущая сессия и все нужные сервисы не потеряны. Не блокируй
-себя снаружи без запасного доступа.
+Новый VPS: root только по ключу, `PasswordAuthentication no`, UFW неактивен.
+Изменения (UFW, SSH, порты) — с согласия пользователя и с предварительной проверкой, что текущая
+сессия и все нужные сервисы не потеряны. Не блокируй себя снаружи без запасного доступа.
+
+Старый VPS `135.136.177.229` (legacy): по имеющимся данным, парольный SSH всё ещё разрешён;
+на нём открыт порт 39288 (`amnezia-socks5proxy`). Решение о выключении/защите старого сервера —
+за пользователем.
 
 ## 13. Если понадобится 443 с домашнего интернета
 
-Прямой 443 до VPS заблокирован Ростелекомом. Вариант — Cloudflare/CDN:
+На старом VPS 443 был заблокирован Ростелекомом; на новом IP это отдельно не проверялось.
+Вариант — Cloudflare/CDN:
 
-1. Перевести домен (или отдельный домен) на NS Cloudflare.
-2. Настроить проксирование WS-эндпоинта; origin — VPS:8444 с TLS.
+1. Перевести зону `zvukoryata.ru` (или отдельный домен) на NS Cloudflare.
+2. Настроить проксирование WS-эндпоинта; origin — новый VPS:8444 с TLS.
 3. Проверить, что certbot-продление (HTTP-01) продолжает работать. Возможно, понадобится
    DNS-01 или Cloudflare origin certificate.
 4. Переключить клиентский SNI/адрес и проверить стабильность.

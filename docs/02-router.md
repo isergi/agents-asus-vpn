@@ -110,7 +110,7 @@ singbox_rmem      system
 
 ## Конфигурация
 
-- Использует VLESS+WS+TLS: `shopify.isergi.ru:8444`, path `/shopify`, SNI `shopify.isergi.ru`,
+- Использует VLESS+WS+TLS: `world.zvukoryata.ru:8444`, path `/shopify`, SNI `world.zvukoryata.ru`,
   uTLS Chrome, `packet_encoding: xudp`.
 - DNS: `local` = `192.168.73.1`, `remote` = DoH `1.1.1.1` с detour `proxy`.
 - DNS-правило: rule-set'ы + `manual-domains` → `remote`; финал — `local`.

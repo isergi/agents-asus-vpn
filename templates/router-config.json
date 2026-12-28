@@ -39,13 +39,13 @@
     {
       "type": "vless",
       "tag": "proxy",
-      "server": "shopify.isergi.ru",
+      "server": "world.zvukoryata.ru",
       "server_port": 8444,
       "uuid": "<VLESS_UUID>",
       "packet_encoding": "xudp",
       "tls": {
         "enabled": true,
-        "server_name": "shopify.isergi.ru",
+        "server_name": "world.zvukoryata.ru",
         "utls": {
           "enabled": true,
           "fingerprint": "chrome"
@@ -55,7 +55,7 @@
         "type": "ws",
         "path": "/shopify",
         "headers": {
-          "Host": "shopify.isergi.ru"
+          "Host": "world.zvukoryata.ru"
         }
       }
     },

@@ -8,7 +8,8 @@
 ```bash
 KEY=/Users/isergi/Documents/deepseek-harness/default-workspace/router-setup/keys/proxy_rsa
 ROUTER=admin@192.168.73.1
-VPS=root@135.136.177.229
+VPS=root@103.85.115.104
+OLD_VPS=root@135.136.177.229   # legacy
 
 ssh -i "$KEY" "$ROUTER" '/jffs/scripts/vpn status; \
   grep -E "enabled|running|firewall|last_error|pid" /tmp/var/wwwext/singbox/status.json'
@@ -42,7 +43,7 @@ Xray `active`, `Configuration OK`; сертификат действителен
 1. Проверь статус плагина и `last_error`.
 2. Проверь `vpn on` (не выключен ли).
 3. Проверь Xray и сертификат на VPS.
-4. Проверь, что A-запись `shopify.isergi.ru` указывает на `135.136.177.229`.
+4. Проверь, что A-запись `world.zvukoryata.ru` указывает на `103.85.115.104`.
 5. Проверь, что это домен действительно в whitelist'е:
    встроенные sets или `vpn-whitelist list`.
 6. Сделай 1–2 теста. Если видишь `000`/timeout, а VPS и сертификат в порядке — вероятно, DPI.
@@ -133,9 +134,9 @@ ssh -i "$KEY" "$VPS" 'certbot certificates; \
 
 Проверки:
 
-- A-запись `shopify.isergi.ru` → `135.136.177.229` (особенно после смены DNS).
+- A-запись `world.zvukoryata.ru` → `103.85.115.104` (особенно после смены DNS).
 - Порт 80 свободен (никакой веб-сервер не должен занимать его постоянно).
-- Deploy-hook и файлы `/usr/local/etc/xray/shopify.crt/.key` на месте.
+- Deploy-hook и файлы `/usr/local/etc/xray/world.zvukoryata.crt/.key` на месте.
 - `certbot renew --dry-run` может спать случайную задержку; не вешай его в короткий SSH-сеанс.
 
 Если продление сломалось, не переключай VPN на самоподписанный сертификат без необходимости:
@@ -152,7 +153,8 @@ ssh -i "$KEY" "$VPS" 'systemctl status xray; \
 
 - Если Xray не стартует — `xray run -test`; смотреть ошибки прав и конфига.
 - Если конфиг менялся, проверь права: `root:xray 0640`.
-- Диск 92%: не устанавливай лишнее; чисти кэши/старые образы только после оценки риска.
+- Новый VPS: диск занят на ~27%. Старый VPS: ~92% (legacy). Не устанавливай лишнее; чисти
+  кэши/старые образы только после оценки риска.
 - SSH-соединение изредка обрывается; повтори. Это не повод перезагружать VPS.
 
 ## Признаки фильтрации провайдера
@@ -178,7 +180,7 @@ ssh -i "$KEY" "$VPS" 'systemctl status xray; \
 - `sing-box` ругался на отсутствие `route.default_domain_resolver` → добавлен.
 - Xray 26.12.22: `settings.vnext` удалён; старые примеры не подходят.
 - Permission denied на TLS-ключ при Xray под user `xray` → `root:xray`, режим `0640`.
-- `curl -k https://shopify.isergi.ru` возвращает `400 Bad Request` от Akamai/Apple —
+- `curl -k https://world.zvukoryata.ru` возвращает `400 Bad Request` от Akamai/Apple —
   это REALITY-фоллбэк, а не веб-сайт. Не использовать домен как сайт.
 - `certbot renew --dry-run` может завершиться обрывом SSH из-за случайной задержки; сертификат
   при этом не портится. Проверять таймер и сертификат, а не держать долгий dry-run.

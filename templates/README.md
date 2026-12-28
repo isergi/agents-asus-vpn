@@ -17,8 +17,9 @@
 
 - UUID: `/opt/share/singbox/config.json` на роутере и `/usr/local/etc/xray/config.json` на VPS.
 - REALITY private key/short ID: `/usr/local/etc/xray/config.json` на VPS (и старые бэкапы в `/root`).
-- Сервер/порт/SNI/путь: `shopify.isergi.ru`, `8444`, `/shopify`.
-- Сертификат: `/usr/local/etc/xray/shopify.crt` / `.key`; live-файлы в `/etc/letsencrypt/live/`.
+- Сервер/порт/SNI/путь: `world.zvukoryata.ru`, `8444`, `/shopify`.
+- Сертификат: `/usr/local/etc/xray/world.zvukoryata.crt` / `.key`; live-файлы в
+  `/etc/letsencrypt/live/world.zvukoryata.ru/`.
 
 Не копируй живые значения в git. Реальные файлы в рабочей области и на хостах.
 См. [`SECRETS.md`](../SECRETS.md).
@@ -30,4 +31,4 @@
 - `router-config.json` — исходный конфиг плагина; runtime-конфиг дополняется `sbhelper`
   (sniff, hijack-dns, default_mark, Clash API, QUIC-блокировка, IPv6-стратегия).
 - `client-link.txt` — только справочный формат; не публикуй реальную ссылку с UUID.
-- Шаблоны соответствуют состоянию на 2026-12-27.
+- Шаблоны соответствуют состоянию на 2026-12-28.

@@ -24,8 +24,9 @@
 
 - Ключ: `/Users/isergi/Documents/deepseek-harness/default-workspace/router-setup/keys/proxy_rsa`
   (права должны быть `0600`). Публичная часть — рядом, `.pub`.
-- Один ключ используется для `admin@192.168.73.1` и `root@135.136.177.229`.
-- На роутере и VPS он добавлен в `authorized_keys` соответствующего пользователя.
+- Один ключ используется для `admin@192.168.73.1`, нового VPS `root@103.85.115.104` и
+  старого VPS `root@135.136.177.229` (legacy).
+- На роутере и обоих VPS он добавлен в `authorized_keys` соответствующего пользователя.
 - Парольные данные пользователь хранит сам; в репозитории их нет.
 
 ### Роутер
@@ -38,17 +39,25 @@
   но содержит MAC/IP домашних устройств (персональные данные).
 - `/jffs/scripts/` — управляющие скрипты; секретов не содержат.
 
-### VPS
+### Новый основной VPS `103.85.115.104`
 
 - `/usr/local/etc/xray/config.json` — UUID и REALITY private key (владелец `root:xray`, режим `0640`).
-- `/usr/local/etc/xray/shopify.crt` — сертификат (публичный).
-- `/usr/local/etc/xray/shopify.key` — приватный ключ TLS (владелец `root:xray`, режим `0640`).
-- `/etc/letsencrypt/live/shopify.isergi.ru/` — live-сертификаты и приватный ключ.
+- `/usr/local/etc/xray/world.zvukoryata.crt` — сертификат (публичный).
+- `/usr/local/etc/xray/world.zvukoryata.key` — приватный ключ TLS (владелец `root:xray`, режим `0640`).
+- `/etc/letsencrypt/live/world.zvukoryata.ru/` — live-сертификаты и приватный ключ.
 - `/etc/letsencrypt/accounts/` — аккаунт ACME; чувствительно.
-- `/root/xray-config-8443.json.bak`, `/root/xray-config-before-final.json` — старые конфиги
-  с возможно теми же секретами.
+- `/root/xray-config-world-20261228.json` — бэкап конфига с теми же секретами.
 - `/root/.ssh/authorized_keys` — публичные ключи, не секрет.
+- `/etc/ssh/sshd_config.bak.20261228` — бэкап конфига SSH (не содержит ключей).
+
+### Старый VPS `135.136.177.229` (legacy)
+
+- `/usr/local/etc/xray/config.json` — те же UUID и REALITY private key.
+- `/usr/local/etc/xray/shopify.crt` / `shopify.key` — старый сертификат `shopify.isergi.ru`.
+- `/etc/letsencrypt/live/shopify.isergi.ru/` — старый live-сертификат и ключ.
+- `/root/xray-config-8443.json.bak`, `/root/xray-config-before-final.json` — старые конфиги.
 - Docker-контейнер `amnezia-socks5proxy` может иметь собственные учётные данные; считать секретом.
+- Старый сервер пока принимает те же UUID/REALITY-ключи; вход по паролю на нём не отключался.
 
 ### Локальная рабочая область (вне репозитория)
 
@@ -57,6 +66,7 @@
 - `/Users/isergi/Documents/deepseek-harness/default-workspace/router-setup/vps-xray-server.json`
   содержит REALITY private key.
 - `router-config-vpn.json` содержит UUID; `keys/` — приватный ключ.
+- `vps-xray-server-shopify.json.bak` — локальная копия старого конфига.
 - Эти файлы не должны коммититься; `.gitignore` в корне их исключает.
 
 ## Как безопасно читать секреты

@@ -154,7 +154,7 @@ vi /opt/share/singbox/whitelist.txt
 ```bash
 curl -sS https://ipinfo.io/ip                # домашний IP
 /jffs/scripts/vpn-whitelist add ipinfo.io
-curl -sS https://ipinfo.io/ip                # 135.136.177.229 (VPS)
+curl -sS https://ipinfo.io/ip                # 103.85.115.104 (новый VPS)
 /jffs/scripts/vpn-whitelist remove ipinfo.io
 curl -sS https://ipinfo.io/ip                # снова домашний
 ```

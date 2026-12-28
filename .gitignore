@@ -14,5 +14,6 @@ known_hosts
 /router-config-vpn.json
 /router-config-*.json
 /vps-xray-server.json
+/vps-xray-server-*.json*
 /vps-client-link.txt
 /router-override-*.json
